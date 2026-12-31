@@ -12,8 +12,8 @@ function depth(x) { return Math.max(0, Math.min(1.04, x / 98)); }
 export function toScreen(x, y) {
   const t = depth(x);
   const sx = 42 + 826 * Math.pow(t, 0.86);
-  const cy = 292 + 68 * t;
-  const halfH = 48 + 158 * Math.pow(t, 1.25);
+  const cy = 294 + 60 * t;
+  const halfH = 46 + 150 * Math.pow(t, 1.25);
   return { x: sx, y: cy - (y / SHEET.halfWidth) * halfH };
 }
 // Local pixels-per-metre at a world x, for stones, rings and figures.
@@ -21,7 +21,7 @@ function scaleAt(x) {
   const t = depth(x);
   return {
     x: 826 * 0.86 * Math.pow(Math.max(t, 0.02), -0.14) / 98,
-    y: (48 + 158 * Math.pow(t, 1.25)) / SHEET.halfWidth,
+    y: (46 + 150 * Math.pow(t, 1.25)) / SHEET.halfWidth,
     s: 0.34 + 0.95 * Math.pow(t, 1.15), // figure/stone size factor
   };
 }
@@ -88,9 +88,12 @@ function drawArena(ctx, state) {
     for (let i = 0; i < 210; i++) {
       const cx = rand() * 960;
       const cy = y0 + 6 + rand() * 15;
-      ctx.fillStyle = `hsla(${Math.floor(rand() * 360)},38%,${42 + rand() * 22}%,0.55)`;
+      ctx.fillStyle = `hsla(${Math.floor(rand() * 360)},34%,${30 + rand() * 20}%,0.9)`;
       ctx.beginPath();
-      ctx.arc(cx, cy, 2.6, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 3.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 5.4, 4.6, 3.2, 0, Math.PI, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -121,17 +124,17 @@ function drawArena(ctx, state) {
   }
   // Ladder banners: the five skips Mara has to climb, tonight's lit gold.
   SKIPS.forEach((skip, i) => {
-    const x = 66 + i * 178;
+    const x = 40 + i * 168;
     const active = i === state.skipIndex;
     const beaten = i < state.skipIndex;
     ctx.fillStyle = active ? '#8a6a12' : beaten ? '#0e3a34' : '#12283f';
-    roundRect(ctx, x, 88, 162, 52, 7);
+    roundRect(ctx, x, 88, 154, 52, 7);
     ctx.fill();
     ctx.strokeStyle = active ? '#ffd94d' : LINE;
     ctx.lineWidth = active ? 2.5 : 1;
     ctx.stroke();
-    text(ctx, `${i + 1}. ${skip.name.toUpperCase()}`, x + 81, 106, 14, active ? '#ffe98a' : INK, 'center');
-    text(ctx, beaten ? 'BEATEN' : active ? 'TONIGHT' : skip.rink, x + 81, 126, 11, active ? '#ffd94d' : DIM, 'center', 400);
+    text(ctx, `${i + 1}. ${skip.name.toUpperCase()}`, x + 77, 106, 13.5, active ? '#ffe98a' : INK, 'center');
+    text(ctx, beaten ? 'BEATEN' : active ? 'TONIGHT' : skip.rink, x + 77, 126, 11, active ? '#ffd94d' : DIM, 'center', 400);
   });
   // Falling snow in the light, deterministic for stable screenshots.
   ctx.fillStyle = 'rgba(255,255,255,0.5)';
@@ -387,6 +390,28 @@ function drawFigure(ctx, wx, wy, colour, dark, label, lean = 1) {
   ctx.moveTo(hipX, hipY);
   ctx.lineTo(hipX + (shoulderX - hipX) * 0.34, hipY + (shoulderY - hipY) * 0.34);
   ctx.stroke();
+  // Jacket detail: chest stripe, zipper line and a shaded far side, so the
+  // figure reads as kit, not a flat capsule.
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+  ctx.lineWidth = 4.5 * s;
+  ctx.beginPath();
+  const stripeT = 0.62;
+  ctx.moveTo(hipX + (shoulderX - hipX) * stripeT - 8 * s, hipY + (shoulderY - hipY) * stripeT);
+  ctx.lineTo(hipX + (shoulderX - hipX) * stripeT + 9 * s, hipY + (shoulderY - hipY) * stripeT + 3 * s);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(6,24,36,0.55)';
+  ctx.lineWidth = 2.4 * s;
+  ctx.beginPath();
+  ctx.moveTo(hipX + 3 * s * lean, hipY - 2 * s);
+  ctx.lineTo(shoulderX + 3 * s * lean, shoulderY + 2 * s);
+  ctx.stroke();
+  // Trouser shading on the planted leg.
+  ctx.strokeStyle = 'rgba(120,160,200,0.35)';
+  ctx.lineWidth = 4 * s;
+  ctx.beginPath();
+  ctx.moveTo(hipX - 3 * s, hipY + 4 * s);
+  ctx.lineTo(p.x - 7 * s, p.y - 4 * s);
+  ctx.stroke();
   // Broom: shaft from the hands down to the brush head on the ice ahead.
   const handX = shoulderX + 20 * s * lean;
   const handY = shoulderY + 30 * s;
@@ -405,6 +430,11 @@ function drawFigure(ctx, wx, wy, colour, dark, label, lean = 1) {
   ctx.moveTo(shoulderX, shoulderY);
   ctx.lineTo(handX, handY);
   ctx.stroke();
+  // Gloves on the shaft.
+  ctx.fillStyle = '#142636';
+  ctx.beginPath();
+  ctx.arc(handX, handY, 6 * s, 0, Math.PI * 2);
+  ctx.fill();
   // Brush head.
   ctx.fillStyle = '#c9a35f';
   ctx.save();
@@ -412,6 +442,14 @@ function drawFigure(ctx, wx, wy, colour, dark, label, lean = 1) {
   ctx.rotate(0.16 * lean);
   roundRect(ctx, -19 * s, -6 * s, 38 * s, 11 * s, 4 * s);
   ctx.fill();
+  ctx.strokeStyle = 'rgba(90,64,28,0.8)';
+  ctx.lineWidth = 1.6 * s;
+  for (let b = -3; b <= 3; b++) {
+    ctx.beginPath();
+    ctx.moveTo(b * 5 * s, 4 * s);
+    ctx.lineTo(b * 5 * s - 2 * s, 9 * s);
+    ctx.stroke();
+  }
   ctx.restore();
   // Head with team beanie.
   const headX = shoulderX + 9 * s * lean;
@@ -425,6 +463,15 @@ function drawFigure(ctx, wx, wy, colour, dark, label, lean = 1) {
   ctx.arc(headX, headY - 2 * s, 12.5 * s, Math.PI * 1.02, Math.PI * 2.02);
   ctx.fill();
   roundRect(ctx, headX - 13 * s, headY - 6 * s, 26 * s, 6 * s, 3 * s);
+  ctx.fill();
+  // Hair bun and a nose in profile, facing down the sheet.
+  ctx.fillStyle = '#3a2a1c';
+  ctx.beginPath();
+  ctx.arc(headX - 11 * s * lean, headY - 8 * s, 5.5 * s, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#e8b98d';
+  ctx.beginPath();
+  ctx.arc(headX + 12 * s * lean, headY + 2 * s, 3.4 * s, 0, Math.PI * 2);
   ctx.fill();
   if (label) {
     ctx.font = '700 12px Arial, sans-serif';
