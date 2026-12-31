@@ -314,7 +314,7 @@ canvas.addEventListener('mousedown', (event) => {
   if (state.screen === 'choice') {
     for (let i = 0; i < 3; i++) {
       const x = 84 + i * 292;
-      if (pos.x >= x && pos.x <= x + 268 && pos.y >= 240 && pos.y <= 430) pickIceRead(i);
+      if (pos.x >= x && pos.x <= x + 268 && pos.y >= 272 && pos.y <= 462) pickIceRead(i);
     }
     return;
   }

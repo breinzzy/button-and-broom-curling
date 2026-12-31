@@ -1,6 +1,7 @@
 // BUTTON & BROOM — Eight Ends at Blackwater (Node 22, standard library only).
 // The game is the static site in game/ (index.html plus ES modules, no network, no library):
-// a complete top-down curling match — 8 ends, 16 stones an end, hammer and free-guard rules,
+// a complete curling match in a floodlit arena seen in perspective down the sheet —
+// 8 ends, 16 stones an end, hammer and free-guard rules,
 // four shot calls, sweeping that really changes the stone, five named skips on a campaign
 // ladder, ice that wears as the match goes on, and a shot ledger debrief.
 // This program hands it in: it copies game/ and screenshots/ beside this file to /output and
