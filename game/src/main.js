@@ -33,6 +33,9 @@ const state = {
   movingStone: null,
   sweeping: false,
   brushTrail: [],
+  ghostPath: [], // the last stone's line, left on the ice as a lantern ghost
+  ghostStone: null,
+  stonePath: [],
   aim: { angle: 0, power: 0, charging: false, call: 'draw', turn: 1 },
   previewPoints: null,
   previewEnd: null,
@@ -137,6 +140,7 @@ function throwStone(team, angle, power, turn, call) {
   state.movingStone = stone;
   state.lastCall = call;
   state.brushTrail = [{ x: stone.x, y: stone.y }];
+  state.stonePath = [{ x: stone.x, y: stone.y }];
   state.screen = 'rolling';
   state.sweeping = false;
 }
@@ -165,6 +169,13 @@ function settleStone() {
     state.message = thrown.x < SHEET.hogX ? 'Hogged! It never crossed the hog line.' : 'Through the house and gone.';
   }
   state.iceWear = Math.min(1, state.iceWear + state.skip.wear);
+  // The lantern ghost: the thrown stone's whole line stays glowing on the ice
+  // for the next skip to read, with its resting place marked.
+  if (thrown && state.stonePath.length > 4) {
+    state.ghostPath = state.stonePath;
+    state.ghostStone = { x: thrown.x, y: thrown.y, team: thrown.team };
+    state.ledger.push(`Ghost line left: ${thrown.team === 'venn' ? 'Mara' : state.skip.name.split(' ')[0]}'s ${state.lastCall || 'stone'} to ${Math.max(0, thrown.x - SHEET.hogX).toFixed(0)}m past the hog.`);
+  }
   state.movingStone = null;
   state.sweeping = false;
   sound.setRumble(0);
@@ -260,6 +271,9 @@ function update(dt) {
       if (event.force > 2.5) state.message = 'Granite on granite! The house rearranges.';
     }
     sound.setRumble(speedOf(stone) * 0.016);
+    if (state.stonePath.length === 0 || Math.hypot(stone.x - state.stonePath[state.stonePath.length - 1].x, stone.y - state.stonePath[state.stonePath.length - 1].y) > 1.6) {
+      state.stonePath.push({ x: stone.x, y: stone.y });
+    }
     trailTimer -= dt;
     if (state.sweeping && trailTimer <= 0) {
       state.brushTrail.push({ x: stone.x, y: stone.y });
@@ -418,6 +432,12 @@ function stageShot(name) {
       state.brushTrail.push({ x: 29 + t * 23, y: -0.4 - Math.sin(t * 2.4) * 1.9 });
     }
     state.aim.call = 'draw';
+    state.ghostPath = [];
+    for (let i = 0; i <= 30; i++) {
+      const t = i / 30;
+      state.ghostPath.push({ x: 6 + t * 75, y: 2.6 - Math.sin(t * 2.1) * 3.4 - t * 1.2 });
+    }
+    state.ghostStone = { x: 81.2, y: 1.4, team: 'foe' };
     state.message = 'SWEEP! Juno and Ellis hold the draw on line.';
   } else if (name === 'aim') {
     stageBase(1, 3, 2, 2, 'venn');
@@ -431,6 +451,12 @@ function stageShot(name) {
     state.screen = 'aim';
     state.stonesLeft = { venn: 5, foe: 5 };
     state.aim = { angle: 0.022, power: 0.72, charging: true, call: 'draw', turn: 1 };
+    state.ghostPath = [];
+    for (let i = 0; i <= 30; i++) {
+      const t = i / 30;
+      state.ghostPath.push({ x: 6 + t * 76.6, y: -2.4 + Math.sin(t * 2.3) * 3.1 + t * 1.4 });
+    }
+    state.ghostStone = { x: 82.6, y: 0.8, team: 'foe' };
     state.message = 'Mara calls the draw around the guard.';
     refreshPreview();
   } else if (name === 'choice') {

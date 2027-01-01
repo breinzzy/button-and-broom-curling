@@ -253,7 +253,7 @@ function drawSheet(ctx, state) {
   ctx.save();
   ctx.translate(paint.x, paint.y);
   ctx.transform(1, 0.10, -0.32, 0.62, 0, 0);
-  text(ctx, 'BLACKWATER', 0, 0, 44, 'rgba(43,108,176,0.30)', 'center', 800, 'Georgia, serif');
+  text(ctx, 'BLACKWATER C.C.', 0, 0, 44, 'rgba(43,108,176,0.30)', 'center', 800, 'Georgia, serif');
   ctx.restore();
 
   // Stone rack along the near boards, big enough to count.
@@ -301,6 +301,46 @@ function drawBrushTrail(ctx, state) {
   roundRect(ctx, hp.x - 132, hp.y - 58, 104, 24, 12);
   ctx.fill();
   text(ctx, 'BRUSH TRAIL', hp.x - 80, hp.y - 46, 12, '#7df0dd', 'center');
+}
+
+
+// The lantern ghost: the previous stone's line stays lit on the ice, ending in a
+// translucent stone where it came to rest. Both skips read it before calling.
+function drawGhost(ctx, state) {
+  if (!state.ghostPath || state.ghostPath.length < 3) return;
+  ctx.lineCap = 'round';
+  for (const [colour, width] of [['rgba(255,170,40,0.30)', 13], ['rgba(255,205,90,0.95)', 4]]) {
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = width;
+    ctx.setLineDash(colour.includes('0.95') ? [14, 10] : []);
+    ctx.beginPath();
+    state.ghostPath.forEach((pt, i) => {
+      const p = toScreen(pt.x, pt.y);
+      if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  if (state.ghostStone) {
+    const g = state.ghostStone;
+    const p = toScreen(g.x, g.y);
+    const r = 17 * scaleAt(g.x).s + 3;
+    ctx.fillStyle = 'rgba(255,205,90,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y, r * 1.12, r * 0.92, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,190,70,0.95)';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([6, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const mid = state.ghostPath[Math.floor(state.ghostPath.length * 0.34)];
+    const mp = toScreen(mid.x, mid.y);
+    ctx.fillStyle = 'rgba(60,36,4,0.92)';
+    roundRect(ctx, mp.x - 92, mp.y - 44, 184, 24, 12);
+    ctx.fill();
+    text(ctx, 'GHOST OF THE LAST STONE', mp.x, mp.y - 32, 12, '#ffd98a', 'center');
+  }
 }
 
 function drawStone(ctx, stone, counting) {
@@ -537,7 +577,7 @@ function drawPreview(ctx, state) {
 function drawTopBar(ctx, state) {
   panel(ctx, 24, 14, 1232, 58);
   text(ctx, 'BUTTON & BROOM', 44, 36, 27, INK, 'left', 800, 'Georgia, serif');
-  text(ctx, 'Eight Ends at Blackwater', 44, 60, 13, DIM, 'left', 400, 'Georgia, serif');
+  text(ctx, 'Blackwater Curling Club · est. 1911 · Mara\'s winter ladder', 44, 60, 13, DIM, 'left', 400, 'Georgia, serif');
   const mid = 640;
   text(ctx, `END ${Math.min(state.end, MATCH.ends)} / ${MATCH.ends}`, mid, 32, 20, '#ffd94d', 'center');
   const hammerName = state.hammer === 'venn' ? 'VENN' : state.skip.name.split(' ').pop().toUpperCase();
@@ -629,11 +669,11 @@ function drawTitle(ctx, state) {
   ctx.fillStyle = 'rgba(4,12,24,0.62)';
   ctx.fillRect(24, 150, 920, 414);
   text(ctx, 'BUTTON & BROOM', 484, 226, 58, INK, 'center', 800, 'Georgia, serif');
-  text(ctx, 'Eight Ends at Blackwater', 484, 274, 26, '#ffd94d', 'center', 400, 'Georgia, serif');
+  text(ctx, 'Eight Ends at Blackwater Curling Club, est. 1911', 484, 274, 24, '#ffd94d', 'center', 400, 'Georgia, serif');
   text(ctx, 'Mara Venn has one winter to climb five skips, from Bram Kettle', 484, 322, 17, INK, 'center', 400);
   text(ctx, 'on the millpond to Odette Crane under the final-night lanterns.', 484, 348, 17, INK, 'center', 400);
   text(ctx, '8 ends · 16 stones an end · hammer + free-guard rules · sweeping physics', 484, 392, 15, DIM, 'center');
-  text(ctx, '4 shot calls · ice that wears · a ledger for every stone you throw', 484, 418, 15, DIM, 'center');
+  text(ctx, '4 shot calls · the ghost of the last stone stays lit on the ice', 484, 418, 15, DIM, 'center');
   ctx.fillStyle = TEAMS.venn.colour;
   roundRect(ctx, 364, 448, 240, 54, 12);
   ctx.fill();
@@ -713,6 +753,7 @@ function drawMeasure(ctx, state) {
 export function drawScene(ctx, state) {
   drawArena(ctx, state);
   drawSheet(ctx, state);
+  drawGhost(ctx, state);
   drawBrushTrail(ctx, state);
   drawPreview(ctx, state);
   // Stones far to near so the close ones overlap correctly.
@@ -720,6 +761,7 @@ export function drawScene(ctx, state) {
   const ordered = [...state.stones].filter((s) => s.live).sort((a, b) => a.x - b.x);
   for (const stone of ordered) drawStone(ctx, stone, rock && rock.stone === stone);
   drawPeople(ctx, state);
+  if (state.movingStone && state.movingStone.live) drawStone(ctx, state.movingStone, false);
   drawTopBar(ctx, state);
   drawSidePanel(ctx, state);
   drawBottomBar(ctx, state);
