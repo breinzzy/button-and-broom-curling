@@ -337,9 +337,9 @@ function drawGhost(ctx, state) {
     const mid = state.ghostPath[Math.floor(state.ghostPath.length * 0.34)];
     const mp = toScreen(mid.x, mid.y);
     ctx.fillStyle = 'rgba(60,36,4,0.92)';
-    roundRect(ctx, mp.x - 92, mp.y - 44, 184, 24, 12);
+    roundRect(ctx, mp.x - 92, mp.y - 92, 184, 24, 12);
     ctx.fill();
-    text(ctx, 'GHOST OF THE LAST STONE', mp.x, mp.y - 32, 12, '#ffd98a', 'center');
+    text(ctx, 'GHOST OF THE LAST STONE', mp.x, mp.y - 80, 12, '#ffd98a', 'center');
   }
 }
 
@@ -711,18 +711,18 @@ function drawChoice(ctx, state) {
 
 function drawDebrief(ctx, state) {
   ctx.fillStyle = 'rgba(4,12,24,0.88)';
-  roundRect(ctx, 24, 150, 560, 414, 14);
+  roundRect(ctx, 24, 150, 496, 414, 14);
   ctx.fill();
   const won = state.scores.venn > state.scores.foe;
-  text(ctx, won ? 'MARA TAKES THE MATCH' : `${state.skip.name.toUpperCase()} HOLDS THE SHEET`, 304, 196, 26, won ? '#ffd94d' : INK, 'center', 800, 'Georgia, serif');
-  text(ctx, `Final: VENN ${state.scores.venn} — ${state.scores.foe} ${state.skip.name.split(' ').pop().toUpperCase()} over ${MATCH.ends} ends`, 304, 236, 17, INK, 'center');
-  text(ctx, 'SHOT LEDGER', 304, 276, 15, '#ffd94d', 'center');
+  text(ctx, won ? 'MARA TAKES THE MATCH' : `${state.skip.name.toUpperCase()} HOLDS THE SHEET`, 272, 196, 25, won ? '#ffd94d' : INK, 'center', 800, 'Georgia, serif');
+  text(ctx, `Final: VENN ${state.scores.venn} — ${state.scores.foe} ${state.skip.name.split(' ').pop().toUpperCase()} over ${MATCH.ends} ends`, 272, 236, 16, INK, 'center');
+  text(ctx, 'SHOT LEDGER', 272, 276, 15, '#ffd94d', 'center');
   const rows = state.ledger.slice(-6);
   rows.forEach((row, i) => {
-    text(ctx, row, 304, 306 + i * 30, 15, i % 2 ? DIM : INK, 'center', 400);
+    text(ctx, row, 272, 306 + i * 30, 14, i % 2 ? DIM : INK, 'center', 400);
   });
   const next = state.nextSkipName;
-  text(ctx, won && next ? `Next on the ladder: ${next}. Click to play on.` : won ? 'Blackwater champion. Click to defend the sheet.' : 'Click to run it back. The ice remembers.', 304, 524, 16, DIM, 'center', 400);
+  text(ctx, won && next ? `Next on the ladder: ${next}. Click to play on.` : won ? 'Blackwater champion. Click to defend the sheet.' : 'Click to run it back. The ice remembers.', 272, 524, 15, DIM, 'center', 400);
 }
 
 function drawMeasure(ctx, state) {
