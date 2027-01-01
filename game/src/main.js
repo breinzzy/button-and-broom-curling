@@ -454,7 +454,7 @@ function stageShot(name) {
     state.ghostPath = [];
     for (let i = 0; i <= 30; i++) {
       const t = i / 30;
-      state.ghostPath.push({ x: 6 + t * 76.6, y: -2.4 + Math.sin(t * 2.3) * 3.1 + t * 1.4 });
+      state.ghostPath.push({ x: 6 + t * 76.6, y: 3.4 - Math.sin(t * 2.0) * 2.6 - t * 2.6 });
     }
     state.ghostStone = { x: 82.6, y: 0.8, team: 'foe' };
     state.message = 'Mara calls the draw around the guard.';

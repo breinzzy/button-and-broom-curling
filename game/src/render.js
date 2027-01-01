@@ -334,7 +334,7 @@ function drawGhost(ctx, state) {
     ctx.setLineDash([6, 5]);
     ctx.stroke();
     ctx.setLineDash([]);
-    const mid = state.ghostPath[Math.floor(state.ghostPath.length * 0.34)];
+    const mid = state.ghostPath[Math.floor(state.ghostPath.length * 0.22)];
     const mp = toScreen(mid.x, mid.y);
     ctx.fillStyle = 'rgba(60,36,4,0.92)';
     roundRect(ctx, mp.x - 92, mp.y - 92, 184, 24, 12);
@@ -688,7 +688,7 @@ function drawChoice(ctx, state) {
   text(ctx, state.choiceBlurb, 484, 234, 16, DIM, 'center', 400);
   ICE_READS.forEach((read, i) => {
     const x = 84 + i * 292;
-    ctx.fillStyle = 'rgba(25,184,166,0.18)';
+    ctx.fillStyle = 'rgba(10,44,54,0.94)';
     roundRect(ctx, x, 272, 268, 190, 14);
     ctx.fill();
     ctx.strokeStyle = TEAMS.venn.handle;
